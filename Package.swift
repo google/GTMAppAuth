@@ -29,6 +29,11 @@ let package = Package(
     .library(
       name: "GTMAppAuth",
       targets: ["GTMAppAuth"]
+    ),
+    // In-memory fakes for packages that test against GTMAppAuth.
+    .library(
+      name: "GTMAppAuthTestHelpers",
+      targets: ["GTMAppAuthTestHelpers"]
     )
   ],
   dependencies: [
@@ -48,19 +53,32 @@ let package = Package(
         .linkedFramework("Security"),
       ]
     ),
+    // In-memory fakes, published as the GTMAppAuthTestHelpers product.
+    .target(
+      name: "GTMAppAuthTestHelpers",
+      dependencies: [
+        "GTMAppAuth"
+      ],
+      path: "GTMAppAuth/Tests/Helpers/Fakes"
+    ),
+    // Test factories and XCTest delegates for this package's own tests only. Not a product: its
+    // @objc extensions, e.g. +[OIDAuthState testInstance], would clash with GoogleSignIn-iOS's
+    // own test categories.
     .target(
       name: "TestHelpers",
       dependencies: [
         .product(name: "AppAuthCore", package: "AppAuth-iOS"),
         "GTMAppAuth"
       ],
-      path: "GTMAppAuth/Tests/Helpers"
+      path: "GTMAppAuth/Tests/Helpers",
+      exclude: ["Fakes"]
     ),
     .testTarget(
       name: "GTMAppAuthTests",
       dependencies: [
         "GTMAppAuth",
-        "TestHelpers"
+        "TestHelpers",
+        "GTMAppAuthTestHelpers"
       ],
       path: "GTMAppAuth/Tests/Unit"
     ),
@@ -69,7 +87,8 @@ let package = Package(
       dependencies: [
         .product(name: "AppAuthCore", package: "AppAuth-iOS"),
         "GTMAppAuth",
-        "TestHelpers"
+        "TestHelpers",
+        "GTMAppAuthTestHelpers"
       ],
       path: "GTMAppAuth/Tests/ObjCIntegration"
     )
