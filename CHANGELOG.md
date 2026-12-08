@@ -1,5 +1,6 @@
-# Unreleased
+# 6.1.0
 - Deprecated CocoaPods distribution. GTMAppAuth 6.0.0 is the last release published to CocoaPods; CocoaPods trunk becomes read-only on December 2, 2026. See [MIGRATING_FROM_COCOAPODS.md](MIGRATING_FROM_COCOAPODS.md) for moving to Swift Package Manager. ([#277](https://github.com/google/GTMAppAuth/issues/277))
+- Added the `GTMAppAuthTestHelpers` Swift package product, with `KeychainHelperFake` and `AuthSessionStoreFake`, for testing code that depends on GTMAppAuth. ([#290](https://github.com/google/GTMAppAuth/pull/290), [#291](https://github.com/google/GTMAppAuth/pull/291))
 
 # 6.0.0
 - BREAKING: Updated the AppAuth dependency to 3.0.0 and raised the minimum deployment targets to iOS 15.0, macOS 12.0, tvOS 15.0 and watchOS 9.0, along with `swift-tools-version` 5.7 ([#280](https://github.com/google/GTMAppAuth/pull/280))
