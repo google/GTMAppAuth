@@ -41,7 +41,7 @@ public final class AuthSessionStoreFake: NSObject, AuthSessionStore {
 
   @objc(saveAuthSession:error:)
   public func save(authSession: AuthSession) throws {
-    if let saveSessionError = saveSessionError {
+    if let saveSessionError {
       throw saveSessionError
     }
     savedAuthSession = authSession
@@ -49,7 +49,7 @@ public final class AuthSessionStoreFake: NSObject, AuthSessionStore {
 
   @objc(removeAuthSessionWithError:)
   public func removeAuthSession() throws {
-    if let removeSessionError = removeSessionError {
+    if let removeSessionError {
       throw removeSessionError
     }
     guard savedAuthSession != nil else {
@@ -60,10 +60,10 @@ public final class AuthSessionStoreFake: NSObject, AuthSessionStore {
 
   @objc(retrieveAuthSessionWithError:)
   public func retrieveAuthSession() throws -> AuthSession {
-    if let retrieveSessionError = retrieveSessionError {
+    if let retrieveSessionError {
       throw retrieveSessionError
     }
-    guard let savedAuthSession = savedAuthSession else {
+    guard let savedAuthSession else {
       throw Error.noSavedAuthSession
     }
     return savedAuthSession

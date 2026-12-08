@@ -135,7 +135,7 @@ public class KeychainHelperFake: NSObject, KeychainHelper {
     accessibility: CFTypeRef?
   ) throws {
     guard !service.isEmpty else { throw KeychainStore.Error.noService }
-    if let setPasswordError = setPasswordError {
+    if let setPasswordError {
       // The real `KeychainWrapper` removes the old password before the failing write.
       passwordStore.removeValue(forKey: service + accountName)
       throw setPasswordError
