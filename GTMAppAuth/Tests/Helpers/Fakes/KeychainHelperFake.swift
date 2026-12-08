@@ -24,6 +24,9 @@ public class KeychainHelperFake: NSObject, KeychainHelper {
   @objc public let accountName = "OauthTest"
   @objc public let keychainAttributes: Set<KeychainAttribute>
   @objc public var generatedKeychainQuery: [String: Any]?
+  /// When set, every `setPassword` variant removes the stored password, then throws this error
+  /// instead of storing the new one.
+  @objc public var setPasswordError: Error?
   /// Data generated from `NSKeyedArchiver` treated as a property list to test class name mapping.
   private(set) var archiveDataPropertyList: Any?
   /// Data generated from `NSKeyedUnarchiver` treated as a property list to test class name mapping.
@@ -132,6 +135,11 @@ public class KeychainHelperFake: NSObject, KeychainHelper {
     accessibility: CFTypeRef?
   ) throws {
     guard !service.isEmpty else { throw KeychainStore.Error.noService }
+    if let setPasswordError {
+      // The real `KeychainWrapper` removes the old password before the failing write.
+      passwordStore.removeValue(forKey: service + accountName)
+      throw setPasswordError
+    }
 
     // Use `try?` instead of try to avoid throwing in the ObjC integration tests and test failures
     self.archiveDataPropertyList = try? PropertyListSerialization.propertyList(
