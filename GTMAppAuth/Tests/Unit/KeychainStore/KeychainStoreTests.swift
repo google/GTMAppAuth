@@ -364,7 +364,8 @@ class KeychainStoreTests: XCTestCase {
     }
   }
 
-  func testSavePasswordThrowsWhenKeychainWriteFails() {
+  func testSavePasswordThrowsWhenKeychainWriteFails() throws {
+    try keychainStore.save(authSession: authSession)
     keychainHelper.setPasswordError = NSError(domain: "test", code: 7)
 
     XCTAssertThrowsError(try keychainStore.save(authSession: authSession)) { thrownError in

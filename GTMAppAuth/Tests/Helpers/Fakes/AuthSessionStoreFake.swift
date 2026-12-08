@@ -19,13 +19,14 @@ import GTMAppAuth
 
 /// An in-memory `AuthSessionStore` for tests.
 ///
-/// Holds at most one `AuthSession`. Set `saveSessionError`, `retrieveSessionError` or
+/// Holds at most one `AuthSession`. Like `KeychainStore`, it throws when asked to retrieve or
+/// remove a session it doesn't have. Set `saveSessionError`, `retrieveSessionError` or
 /// `removeSessionError` to make the corresponding operation throw instead.
 @objc(GTMAuthSessionStoreFake)
 public final class AuthSessionStoreFake: NSObject, AuthSessionStore {
   /// Errors thrown by the fake itself.
   public enum Error: Swift.Error, Equatable {
-    /// `retrieveAuthSession()` was called while nothing was stored.
+    /// `retrieveAuthSession()` or `removeAuthSession()` was called while nothing was stored.
     case noSavedAuthSession
   }
 
@@ -37,8 +38,6 @@ public final class AuthSessionStoreFake: NSObject, AuthSessionStore {
   @objc public var retrieveSessionError: Swift.Error?
   /// When set, `removeAuthSession()` throws this instead of clearing the stored session.
   @objc public var removeSessionError: Swift.Error?
-
-  @objc public override init() { super.init() }
 
   @objc(saveAuthSession:error:)
   public func save(authSession: AuthSession) throws {
@@ -52,6 +51,9 @@ public final class AuthSessionStoreFake: NSObject, AuthSessionStore {
   public func removeAuthSession() throws {
     if let removeSessionError = removeSessionError {
       throw removeSessionError
+    }
+    guard savedAuthSession != nil else {
+      throw Error.noSavedAuthSession
     }
     savedAuthSession = nil
   }

@@ -54,9 +54,11 @@ class AuthSessionStoreFakeTests: XCTestCase {
     }
   }
 
-  func testRemoveOnEmptyStoreDoesNotThrow() {
+  func testRemoveWithoutSaveThrows() {
     let store = AuthSessionStoreFake()
-    XCTAssertNoThrow(try store.removeAuthSession())
+    XCTAssertThrowsError(try store.removeAuthSession()) { error in
+      XCTAssertEqual(error as? AuthSessionStoreFake.Error, .noSavedAuthSession)
+    }
   }
 
   func testSaveSessionErrorIsThrownAndNothingIsStored() {
