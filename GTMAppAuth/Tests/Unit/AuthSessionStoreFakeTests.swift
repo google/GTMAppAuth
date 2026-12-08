@@ -59,9 +59,9 @@ class AuthSessionStoreFakeTests: XCTestCase {
     XCTAssertNoThrow(try store.removeAuthSession())
   }
 
-  func testSaveErrorIsThrownAndNothingIsStored() {
+  func testSaveSessionErrorIsThrownAndNothingIsStored() {
     let store = AuthSessionStoreFake()
-    store.saveError = NSError(domain: "test", code: 1)
+    store.saveSessionError = NSError(domain: "test", code: 1)
     let session = AuthSession(authState: OIDAuthState.testInstance())
     XCTAssertThrowsError(try store.save(authSession: session)) { error in
       let nsError = error as NSError
@@ -71,11 +71,11 @@ class AuthSessionStoreFakeTests: XCTestCase {
     XCTAssertNil(store.savedAuthSession)
   }
 
-  func testRetrieveErrorIsThrown() throws {
+  func testRetrieveSessionErrorIsThrown() throws {
     let store = AuthSessionStoreFake()
     let session = AuthSession(authState: OIDAuthState.testInstance())
     try store.save(authSession: session)
-    store.retrieveError = NSError(domain: "test", code: 1)
+    store.retrieveSessionError = NSError(domain: "test", code: 1)
     XCTAssertThrowsError(try store.retrieveAuthSession()) { error in
       let nsError = error as NSError
       XCTAssertEqual(nsError.domain, "test")
@@ -83,11 +83,11 @@ class AuthSessionStoreFakeTests: XCTestCase {
     }
   }
 
-  func testRemoveErrorIsThrownAndSessionIsKept() throws {
+  func testRemoveSessionErrorIsThrownAndSessionIsKept() throws {
     let store = AuthSessionStoreFake()
     let session = AuthSession(authState: OIDAuthState.testInstance())
     try store.save(authSession: session)
-    store.removeError = NSError(domain: "test", code: 1)
+    store.removeSessionError = NSError(domain: "test", code: 1)
     XCTAssertThrowsError(try store.removeAuthSession()) { error in
       let nsError = error as NSError
       XCTAssertEqual(nsError.domain, "test")

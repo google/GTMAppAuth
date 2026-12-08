@@ -364,23 +364,10 @@ class KeychainStoreTests: XCTestCase {
     }
   }
 
-  func testSaveAuthSessionThrowsWhenKeychainWriteFails() {
+  func testSavePasswordThrowsWhenKeychainWriteFails() {
     keychainHelper.setPasswordError = NSError(domain: "test", code: 7)
 
     XCTAssertThrowsError(try keychainStore.save(authSession: authSession)) { thrownError in
-      let nsError = thrownError as NSError
-      XCTAssertEqual(nsError.domain, "test")
-      XCTAssertEqual(nsError.code, 7)
-    }
-    XCTAssertTrue(keychainHelper.passwordStore.isEmpty)
-  }
-
-  func testSaveWithGTMOAuth2FormatThrowsWhenKeychainWriteFails() {
-    keychainHelper.setPasswordError = NSError(domain: "test", code: 7)
-
-    XCTAssertThrowsError(
-      try keychainStore.saveWithGTMOAuth2Format(forAuthSession: authSession)
-    ) { thrownError in
       let nsError = thrownError as NSError
       XCTAssertEqual(nsError.domain, "test")
       XCTAssertEqual(nsError.code, 7)

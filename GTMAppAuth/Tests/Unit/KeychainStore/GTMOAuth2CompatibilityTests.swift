@@ -60,6 +60,7 @@ class GTMOAuth2CompatibilityTests: XCTestCase {
   override func tearDown() {
     super.tearDown()
     keychainHelper.passwordStore.removeAll()
+    keychainHelper.setPasswordError = nil
   }
 
   func testPersistenceResponseString() {
@@ -90,6 +91,19 @@ class GTMOAuth2CompatibilityTests: XCTestCase {
         KeychainStore.Error.noService
       )
     }
+  }
+
+  func testSaveGTMOAuth2AuthSessionThrowsWhenKeychainWriteFails() {
+    keychainHelper.setPasswordError = NSError(domain: "test", code: 7)
+
+    XCTAssertThrowsError(
+      try keychainStore.saveWithGTMOAuth2Format(forAuthSession: expectedAuthSession)
+    ) { thrownError in
+      let nsError = thrownError as NSError
+      XCTAssertEqual(nsError.domain, "test")
+      XCTAssertEqual(nsError.code, 7)
+    }
+    XCTAssertTrue(keychainHelper.passwordStore.isEmpty)
   }
 
   func testRemoveOAuth2AuthSession() throws {

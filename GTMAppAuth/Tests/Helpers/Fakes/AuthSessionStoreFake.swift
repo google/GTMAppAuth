@@ -19,8 +19,8 @@ import GTMAppAuth
 
 /// An in-memory `AuthSessionStore` for tests.
 ///
-/// Holds at most one `AuthSession`. Set `saveError`, `retrieveError` or `removeError` to make the
-/// corresponding operation throw instead.
+/// Holds at most one `AuthSession`. Set `saveSessionError`, `retrieveSessionError` or
+/// `removeSessionError` to make the corresponding operation throw instead.
 @objc(GTMAuthSessionStoreFake)
 public final class AuthSessionStoreFake: NSObject, AuthSessionStore {
   /// Errors thrown by the fake itself.
@@ -29,37 +29,37 @@ public final class AuthSessionStoreFake: NSObject, AuthSessionStore {
     case noSavedAuthSession
   }
 
-  /// The session most recently saved and not since removed.
+  /// The session most recently saved (and not since removed).
   @objc public var savedAuthSession: AuthSession?
   /// When set, `save(authSession:)` throws this instead of storing the session.
-  @objc public var saveError: Swift.Error?
+  @objc public var saveSessionError: Swift.Error?
   /// When set, `retrieveAuthSession()` throws this.
-  @objc public var retrieveError: Swift.Error?
+  @objc public var retrieveSessionError: Swift.Error?
   /// When set, `removeAuthSession()` throws this instead of clearing the stored session.
-  @objc public var removeError: Swift.Error?
+  @objc public var removeSessionError: Swift.Error?
 
   @objc public override init() { super.init() }
 
   @objc(saveAuthSession:error:)
   public func save(authSession: AuthSession) throws {
-    if let saveError = saveError {
-      throw saveError
+    if let saveSessionError = saveSessionError {
+      throw saveSessionError
     }
     savedAuthSession = authSession
   }
 
   @objc(removeAuthSessionWithError:)
   public func removeAuthSession() throws {
-    if let removeError = removeError {
-      throw removeError
+    if let removeSessionError = removeSessionError {
+      throw removeSessionError
     }
     savedAuthSession = nil
   }
 
   @objc(retrieveAuthSessionWithError:)
   public func retrieveAuthSession() throws -> AuthSession {
-    if let retrieveError = retrieveError {
-      throw retrieveError
+    if let retrieveSessionError = retrieveSessionError {
+      throw retrieveSessionError
     }
     guard let savedAuthSession = savedAuthSession else {
       throw Error.noSavedAuthSession
